@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F3F8">
+  <meta name="description" content="A simple local contact manager powered by a C binary search tree.">
+  <title>Contacts | Contact Management System</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Contact Management System home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Kindred</span>
+          <span class="brand-caption">CONTACT MANAGER</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="workspace-badge">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span>Private workspace</span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span id="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow">YOUR PERSONAL DIRECTORY</p>
+          <h1 id="page-title">Good people,<br><span>easy to find.</span></h1>
+          <p class="intro-description">
+            Keep the names and details that matter, all in one thoughtfully simple place.
+          </p>
+        </div>
+        <div class="summary-card" aria-live="polite">
+          <span class="summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 11a3.3 3.3 0 0 0 0-6.5M21 20v-1.6a3.4 3.4 0 0 0-2.7-3.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="summary-copy">
+            <strong id="contact-count">0</strong>
+            <span id="contact-count-label">contacts saved</span>
+          </span>
+          <span class="summary-caption">in your directory</span>
+        </div>
+      </section>
+
+      <div id="app-status" class="status-message" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+      <section class="workspace" aria-label="Contact management">
+        <aside class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-heading">
+            <div class="section-icon add-icon" aria-hidden="true">+</div>
+            <div>
+              <p class="eyebrow">THE GOOD STUFF</p>
+              <h2 id="form-title">Add a contact</h2>
+            </div>
+          </div>
+          <p class="panel-description">A few details are all it takes to keep in touch.</p>
+
+          <form id="contact-form">
+            <div class="field">
+              <label for="contact-name">Full name</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                maxlength="99"
+                autocomplete="name"
+                placeholder="e.g. Maya Chen"
+                required
+              >
+            </div>
+            <div class="field">
+              <label for="contact-phone">Phone number</label>
+              <input
+                id="contact-phone"
+                name="phone"
+                type="tel"
+                inputmode="numeric"
+                minlength="10"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                title="Enter exactly 10 digits."
+                autocomplete="tel"
+                placeholder="e.g. 5550123456"
+                required
+              >
+            </div>
+            <div class="field">
+              <label for="contact-email">Email address</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                maxlength="127"
+                autocomplete="email"
+                placeholder="e.g. maya@example.com"
+                required
+              >
+            </div>
+            <div class="form-actions">
+              <button id="submit-contact" class="button button-primary" type="submit">
+                <span class="button-plus" aria-hidden="true">+</span>
+                <span id="submit-label">Add contact</span>
+              </button>
+              <button id="cancel-edit" class="button button-secondary" type="button" hidden>
+                Cancel
+              </button>
+            </div>
+          </form>
+          <p class="form-footnote"><span aria-hidden="true">+</span> Stored locally by your C backend</p>
+        </aside>
+
+        <section class="panel directory-panel" aria-labelledby="directory-title">
+          <div class="directory-heading">
+            <div>
+              <p class="eyebrow">YOUR PEOPLE</p>
+              <h2 id="directory-title">Contact directory</h2>
+              <p class="panel-description">Your contacts, in alphabetical order.</p>
+            </div>
+            <span class="sort-chip"><span aria-hidden="true">A</span> to Z</span>
+          </div>
+
+          <form id="search-form" class="search-form" role="search">
+            <label class="visually-hidden" for="search-name">Search contacts by part of a name, ignoring capitalization</label>
+            <span class="search-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/>
+                <path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input id="search-name" name="name" type="search" placeholder="Find someone by name..." autocomplete="off">
+            <button id="clear-search" class="clear-search" type="button" hidden>Clear</button>
+            <button class="button button-search" type="submit">Search</button>
+          </form>
+          <p class="search-hint">Search any part of a name; capitalization does not matter.</p>
+
+          <div id="directory-content" class="directory-content" aria-busy="true">
+            <div id="loading-state" class="loading-state">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading your directory...</span>
+            </div>
+            <table id="contact-table" class="contact-table" aria-label="Saved contacts" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Phone Number</th>
+                  <th scope="col">Email Address</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contact-list"></tbody>
+            </table>
+            <div id="empty-state" class="empty-state" hidden>
+              <span class="empty-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="17" r="7" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M10 40c0-7.2 5.8-13 13-13h2c7.2 0 13 5.8 13 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M34 10v8M30 14h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <h3 id="empty-title">Your directory starts here</h3>
+              <p id="empty-description">Add someone you'd like to keep close.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>Made for the people who make life good.</span>
+      <span class="footer-storage"><span class="footer-dot" aria-hidden="true"></span> Local &amp; private</span>
+    </footer>
+  </div>
+</body>
+</html>

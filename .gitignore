@@ -1,0 +1,46 @@
+# Compiled binaries and Windows executables
+*.exe
+*.out
+*.dll
+*.so
+*.dylib
+
+# Build intermediates and debug symbols
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+*.ilk
+*.exp
+build/
+
+# Binary contact database and temporary persistence files
+*.dat
+*.dat.tmp
+*.tmp
+data/*.dat
+data/*.tmp
+
+# Personal environment files, secrets, and credentials
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*credentials*
+*secret*
+.ssh/
+
+# Temporary tunnel outputs and logs
+*.log
+*tunnel*.txt
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
